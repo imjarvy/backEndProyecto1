@@ -392,12 +392,72 @@ class DatabaseSeederTests {
                 "DELETE",
                 "Tournament"
         );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/scenarios",
+                "POST",
+                "Scenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/scenarios",
+                "GET",
+                "Scenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/scenarios/{id}",
+                "GET",
+                "Scenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/scenarios/{id}",
+                "PATCH",
+                "Scenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/scenarios/{id}",
+                "DELETE",
+                "Scenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/tournament-scenarios",
+                "POST",
+                "TournamentScenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/tournament-scenarios",
+                "GET",
+                "TournamentScenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/tournament-scenarios/{id}",
+                "GET",
+                "TournamentScenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/tournament-scenarios/tournament/{tournamentId}",
+                "GET",
+                "TournamentScenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/tournament-scenarios/scenario/{scenarioId}",
+                "GET",
+                "TournamentScenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/tournament-scenarios/{id}/withdraw",
+                "PATCH",
+                "TournamentScenario"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/tournament-scenarios/{id}",
+                "DELETE",
+                "TournamentScenario"
+        );
         verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/profile-images/{id}",
                 "GET",
                 "ProfileImage"
         );
-        verify(rolePermissionRepository, times(91))
+        verify(rolePermissionRepository, times(103))
                 .existsByRoleIdAndPermissionId(1L, 1L);
     }
 

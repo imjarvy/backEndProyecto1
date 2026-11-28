@@ -146,6 +146,11 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/api/registrations", "Registration"),
             new PermissionSeed("GET", "/api/registrations", "Registration"),
             new PermissionSeed("DELETE", "/api/registrations/{id}", "Registration"),
+            new PermissionSeed("POST", "/api/scenarios", "Scenario"),
+            new PermissionSeed("GET", "/api/scenarios", "Scenario"),
+            new PermissionSeed("GET", "/api/scenarios/{id}", "Scenario"),
+            new PermissionSeed("PATCH", "/api/scenarios/{id}", "Scenario"),
+            new PermissionSeed("DELETE", "/api/scenarios/{id}", "Scenario"),
             new PermissionSeed("POST", "/api/tournaments", "Tournament"),
             new PermissionSeed("GET", "/api/tournaments", "Tournament"),
             new PermissionSeed("GET", "/api/tournaments/{id}", "Tournament"),
@@ -156,6 +161,41 @@ public class DatabaseSeeder {
             ),
             new PermissionSeed("PATCH", "/api/tournaments/{id}", "Tournament"),
             new PermissionSeed("DELETE", "/api/tournaments/{id}", "Tournament"),
+            new PermissionSeed(
+                    "POST",
+                    "/api/tournament-scenarios",
+                    "TournamentScenario"
+            ),
+            new PermissionSeed(
+                    "GET",
+                    "/api/tournament-scenarios",
+                    "TournamentScenario"
+            ),
+            new PermissionSeed(
+                    "GET",
+                    "/api/tournament-scenarios/{id}",
+                    "TournamentScenario"
+            ),
+            new PermissionSeed(
+                    "GET",
+                    "/api/tournament-scenarios/tournament/{tournamentId}",
+                    "TournamentScenario"
+            ),
+            new PermissionSeed(
+                    "GET",
+                    "/api/tournament-scenarios/scenario/{scenarioId}",
+                    "TournamentScenario"
+            ),
+            new PermissionSeed(
+                    "PATCH",
+                    "/api/tournament-scenarios/{id}/withdraw",
+                    "TournamentScenario"
+            ),
+            new PermissionSeed(
+                    "DELETE",
+                    "/api/tournament-scenarios/{id}",
+                    "TournamentScenario"
+            ),
             new PermissionSeed("DELETE", "/api/matches/{id}", "Match"),
             new PermissionSeed("POST", "/api/players", "Player"),
             new PermissionSeed("GET", "/api/players", "Player"),
