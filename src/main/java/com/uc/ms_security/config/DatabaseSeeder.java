@@ -196,6 +196,16 @@ public class DatabaseSeeder {
                     "/api/tournament-scenarios/{id}",
                     "TournamentScenario"
             ),
+            new PermissionSeed("POST", "/api/localities", "Locality"),
+            new PermissionSeed("GET", "/api/localities", "Locality"),
+            new PermissionSeed(
+                    "GET",
+                    "/api/localities/scenario/{id}",
+                    "Locality"
+            ),
+            new PermissionSeed("GET", "/api/localities/{id}", "Locality"),
+            new PermissionSeed("PATCH", "/api/localities/{id}", "Locality"),
+            new PermissionSeed("DELETE", "/api/localities/{id}", "Locality"),
             new PermissionSeed("DELETE", "/api/matches/{id}", "Match"),
             new PermissionSeed("POST", "/api/players", "Player"),
             new PermissionSeed("GET", "/api/players", "Player"),

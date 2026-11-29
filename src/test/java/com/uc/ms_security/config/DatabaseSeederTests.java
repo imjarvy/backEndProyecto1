@@ -452,12 +452,42 @@ class DatabaseSeederTests {
                 "DELETE",
                 "TournamentScenario"
         );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/localities",
+                "POST",
+                "Locality"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/localities",
+                "GET",
+                "Locality"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/localities/scenario/{id}",
+                "GET",
+                "Locality"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/localities/{id}",
+                "GET",
+                "Locality"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/localities/{id}",
+                "PATCH",
+                "Locality"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/localities/{id}",
+                "DELETE",
+                "Locality"
+        );
         verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/profile-images/{id}",
                 "GET",
                 "ProfileImage"
         );
-        verify(rolePermissionRepository, times(103))
+        verify(rolePermissionRepository, times(117))
                 .existsByRoleIdAndPermissionId(1L, 1L);
     }
 
