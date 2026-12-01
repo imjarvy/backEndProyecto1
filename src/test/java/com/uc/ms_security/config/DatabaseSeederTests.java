@@ -109,6 +109,13 @@ class DatabaseSeederTests {
                 .thenReturn(Optional.of(consultantRole));
         when(permissionRepository.findByUrlAndMethodAndEntity(any(), any(), any()))
                 .thenReturn(Optional.of(permission));
+        Permission fanPermission = new Permission();
+        fanPermission.setId(99L);
+        for (String method : new String[]{"POST", "GET", "PATCH"}) {
+            when(permissionRepository.findByUrlAndMethodAndEntity(
+                    "/api/fans/me", method, "Fan"
+            )).thenReturn(Optional.of(fanPermission));
+        }
         when(userRoleRepository.existsByUserIdAndRoleId(1L, 1L))
                 .thenReturn(true);
         when(rolePermissionRepository.existsByRoleIdAndPermissionId(any(), any()))
@@ -487,8 +494,27 @@ class DatabaseSeederTests {
                 "GET",
                 "ProfileImage"
         );
-        verify(rolePermissionRepository, times(117))
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/matches/{id}/ball", "POST", "Ball"
+        );
+        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
+                "/api/matches/{id}/ball", "GET", "Ball"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/spatial-positions", "POST", "SpatialPosition"
+        );
+        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
+                "/api/matches/{id}/positions", "GET", "SpatialPosition"
+        );
+        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
+                "/api/matches/{id}/positions/latest", "GET", "SpatialPosition"
+        );
+        verify(rolePermissionRepository, times(122))
                 .existsByRoleIdAndPermissionId(1L, 1L);
+        verify(rolePermissionRepository, times(3))
+                .existsByRoleIdAndPermissionId(1L, 99L);
+        verify(rolePermissionRepository, times(3))
+                .existsByRoleIdAndPermissionId(2L, 99L);
     }
 
     private DatabaseSeeder createSeeder(String adminPassword, boolean reset) {

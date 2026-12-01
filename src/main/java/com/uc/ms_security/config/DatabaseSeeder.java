@@ -26,6 +26,12 @@ public class DatabaseSeeder {
 
     private static final Logger logger = LoggerFactory.getLogger(DatabaseSeeder.class);
 
+    private static final PermissionSeed[] OWN_FAN_PERMISSIONS = {
+            new PermissionSeed("POST", "/api/fans/me", "Fan"),
+            new PermissionSeed("GET", "/api/fans/me", "Fan"),
+            new PermissionSeed("PATCH", "/api/fans/me", "Fan"),
+    };
+
     private static final PermissionSeed[] ADMIN_PERMISSIONS = {
             new PermissionSeed("GET", "/api/users", "User"),
             new PermissionSeed("POST", "/api/users", "User"),
@@ -128,6 +134,11 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/api/matches", "Match"),
             new PermissionSeed("PATCH", "/api/matches/{id}", "Match"),
             new PermissionSeed("PATCH", "/api/matches/{id}/result", "Match"),
+            new PermissionSeed("POST", "/api/matches/{id}/ball", "Ball"),
+            new PermissionSeed("GET", "/api/matches/{id}/ball", "Ball"),
+            new PermissionSeed("POST", "/api/spatial-positions", "SpatialPosition"),
+            new PermissionSeed("GET", "/api/matches/{id}/positions", "SpatialPosition"),
+            new PermissionSeed("GET", "/api/matches/{id}/positions/latest", "SpatialPosition"),
             new PermissionSeed("POST", "/api/teams", "Team"),
             new PermissionSeed("GET", "/api/teams", "Team"),
             new PermissionSeed("GET", "/api/teams/{id}", "Team"),
@@ -308,6 +319,12 @@ public class DatabaseSeeder {
                 assignPermission(adminRole, findOrCreatePermission(seed));
             }
 
+            for (PermissionSeed seed : OWN_FAN_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(adminRole, permission);
+                assignPermission(consultantRole, permission);
+            }
+
             assignPermission(
                     consultantRole,
                     findOrCreatePermission(
@@ -422,6 +439,24 @@ public class DatabaseSeeder {
                                     "/api/players/{id}/teams",
                                     "TeamPlayer"
                             )
+                    )
+            );
+            assignPermission(
+                    consultantRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/matches/{id}/ball", "Ball")
+                    )
+            );
+            assignPermission(
+                    consultantRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/matches/{id}/positions", "SpatialPosition")
+                    )
+            );
+            assignPermission(
+                    consultantRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/matches/{id}/positions/latest", "SpatialPosition")
                     )
             );
             assignPermission(

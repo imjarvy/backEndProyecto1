@@ -1,4 +1,7 @@
 package com.uc.ms_security.dto.permission;
 
-public record PermissionValidationResponseDTO(boolean allowed) {
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record PermissionValidationResponseDTO(boolean allowed, Long userId) {
 }

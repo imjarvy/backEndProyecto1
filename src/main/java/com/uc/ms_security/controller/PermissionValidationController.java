@@ -31,6 +31,6 @@ public class PermissionValidationController {
                 dto.getUrl()
         );
 
-        return new PermissionValidationResponseDTO(allowed);
+        return new PermissionValidationResponseDTO(allowed, allowed ? userId : null);
     }
 }

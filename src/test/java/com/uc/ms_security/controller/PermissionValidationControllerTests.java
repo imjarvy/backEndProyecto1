@@ -76,13 +76,30 @@ class PermissionValidationControllerTests {
                                 {"url":"/cinema/movies","method":"post"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"allowed\":true}", true));
+                .andExpect(content().json("{\"allowed\":true,\"userId\":17}", true));
 
         verify(permissionService).hasPermission(
                 17L,
                 "post",
                 "/cinema/movies"
         );
+    }
+
+    @Test
+    void deniedPermissionDoesNotReturnIdentity() throws Exception {
+        when(jwtDecoder.decode("valid-token"))
+                .thenReturn(jwt("valid-token", "17"));
+        when(permissionService.hasPermission(17L, "get", "/restricted"))
+                .thenReturn(false);
+
+        mockMvc.perform(post("/api/internal/security/permissions-validation")
+                        .header("Authorization", "Bearer valid-token")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"url":"/restricted","method":"get"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(content().json("{\"allowed\":false}", true));
     }
 
     @Test

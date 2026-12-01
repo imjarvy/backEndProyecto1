@@ -26,7 +26,7 @@ Cinema API
   v
 SecurityGuard
   |
-  | { "allowed": true }
+  | { "allowed": true, "userId": 17 }
   v
 Cinema API ejecuta o rechaza la operación
 ~~~
@@ -46,7 +46,7 @@ microservicios. Debe requerir el JWT del usuario.
 | --- | --- | --- |
 | No se envía JWT | Spring Security | `401 Unauthorized` |
 | JWT inválido, expirado o con issuer incorrecto | `JwtDecoder` | `401 Unauthorized` |
-| JWT válido, permiso existente | Controller + `PermissionService` | `200 { "allowed": true }` |
+| JWT válido, permiso existente | Controller + `PermissionService` | `200 { "allowed": true, "userId": 17 }` |
 | JWT válido, permiso inexistente | Controller + `PermissionService` | `200 { "allowed": false }` |
 
 El microservicio consumidor debe convertir `allowed: false` en `403 Forbidden`
@@ -74,7 +74,8 @@ Respuesta permitida:
 
 ~~~json
 {
-  "allowed": true
+  "allowed": true,
+  "userId": 17
 }
 ~~~
 
@@ -128,15 +129,17 @@ continúa comparando la URL normalizada contra los permisos almacenados.
 Cree `dto/PermissionValidationResponseDTO.java`:
 
 ~~~java
-package com.uc.ms_security.dto;
+package com.uc.ms_security.dto.permission;
 
-public record PermissionValidationResponseDTO(boolean allowed) {
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record PermissionValidationResponseDTO(boolean allowed, Long userId) {
 }
 ~~~
 
-La respuesta no expone roles, permisos asignados ni datos del usuario: solo la
-decisión necesaria para que el microservicio consumidor continúe o rechace la
-solicitud.
+La respuesta permitida incluye el ID obtenido del JWT validado; la denegada
+omite el ID. No expone roles, permisos asignados ni datos personales.
 
 ---
 
@@ -212,7 +215,7 @@ public class PermissionValidationController {
                 dto.getUrl()
         );
 
-        return new PermissionValidationResponseDTO(allowed);
+        return new PermissionValidationResponseDTO(allowed, allowed ? userId : null);
     }
 }
 ~~~
@@ -343,7 +346,7 @@ Pruebas esperadas:
 | No enviar `Authorization` | `401 Unauthorized` |
 | Enviar JWT inválido o expirado | `401 Unauthorized` |
 | Enviar URL o método vacío | `400 Bad Request` |
-| JWT válido con permiso | `200 { "allowed": true }` |
+| JWT válido con permiso | `200 { "allowed": true, "userId": 17 }` |
 | JWT válido sin permiso | `200 { "allowed": false }` |
 | Método en minúsculas, por ejemplo `post` | Se evalúa como `POST` |
 | URL con ID, por ejemplo `/cinema/movies/15` | Se compara como `/cinema/movies/{id}` |
@@ -378,8 +381,13 @@ PermissionValidationController obtiene sub
     ↓
 PermissionService.hasPermission(userId, method, url)
     ↓
-{ "allowed": true | false }
+{ "allowed": true, "userId": 17 } o { "allowed": false }
 ~~~
 
 `PermissionService.hasPermission(...)` se conserva sin cambios y centraliza la
 normalización de URL y la consulta de permisos actuales en la base de datos.
+
+Para desplegar el contrato actualizado, actualice primero `ms_security` y
+después `Backend_Negocio`. El guard de negocio rechaza respuestas permitidas
+sin un `userId` numérico válido, por lo que una versión antigua de seguridad
+provocará `503` hasta que se actualice.
