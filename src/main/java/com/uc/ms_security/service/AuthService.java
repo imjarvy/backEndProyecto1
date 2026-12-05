@@ -4,7 +4,7 @@ import com.uc.ms_security.dto.auth.AuthResponseDTO;
 import com.uc.ms_security.dto.auth.LoginRequestDTO;
 import com.uc.ms_security.dto.auth.TwoFactorChallengeResponse;
 import com.uc.ms_security.dto.auth.TwoFactorVerificationDTO;
-import com.uc.ms_security.dto.user.CreateUserDTO;
+import com.uc.ms_security.dto.auth.RegisterRequestDTO;
 import com.uc.ms_security.entity.User;
 import com.uc.ms_security.entity.Session;
 import com.uc.ms_security.exception.ApplicationException;
@@ -36,7 +36,7 @@ public class AuthService {
         return twoFactorService.createChallenge(user).response();
     }
 
-    public TwoFactorChallengeResponse register(CreateUserDTO dto) {
+    public TwoFactorChallengeResponse register(RegisterRequestDTO dto) {
         User savedUser = registrationService.register(dto);
         return twoFactorService.createChallenge(savedUser).response();
     }

@@ -32,6 +32,11 @@ public class DatabaseSeeder {
             new PermissionSeed("PATCH", "/api/fans/me", "Fan"),
     };
 
+    private static final PermissionSeed[] OWN_PLAYER_PERMISSIONS = {
+            new PermissionSeed("POST", "/api/players/me", "Player"),
+            new PermissionSeed("GET", "/api/players/me", "Player"),
+    };
+
     private static final PermissionSeed[] ADMIN_PERMISSIONS = {
             new PermissionSeed("GET", "/api/users", "User"),
             new PermissionSeed("POST", "/api/users", "User"),
@@ -320,6 +325,12 @@ public class DatabaseSeeder {
             }
 
             for (PermissionSeed seed : OWN_FAN_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(adminRole, permission);
+                assignPermission(consultantRole, permission);
+            }
+
+            for (PermissionSeed seed : OWN_PLAYER_PERMISSIONS) {
                 Permission permission = findOrCreatePermission(seed);
                 assignPermission(adminRole, permission);
                 assignPermission(consultantRole, permission);

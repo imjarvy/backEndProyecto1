@@ -1,6 +1,9 @@
 package com.uc.ms_security.service;
 
 import com.uc.ms_security.dto.auth.VerifiedIdentity;
+import com.uc.ms_security.dto.auth.RegisterRequestDTO;
+import com.uc.ms_security.dto.user.PlayerRegistrationDTO;
+import com.uc.ms_security.dto.user.ProfileType;
 import com.uc.ms_security.dto.user.CreateUserDTO;
 import com.uc.ms_security.entity.AuthProvider;
 import com.uc.ms_security.entity.Role;
@@ -32,24 +35,45 @@ public class RegistrationService {
     private final UserRoleRepository userRoleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final BusinessProfileService businessProfileService;
 
+    /** Alta administrativa: crea la cuenta sin perfil de negocio. */
     @Transactional
     public User register(CreateUserDTO dto) {
         return createUser(
                 dto.getName(),
                 dto.getEmail(),
                 dto.getPassword(),
-                AuthProvider.LOCAL_PASSWORD
+                AuthProvider.LOCAL_PASSWORD,
+                null,
+                null
         );
     }
 
     @Transactional
-    public User register(VerifiedIdentity identity) {
+    public User register(RegisterRequestDTO dto) {
+        return createUser(
+                dto.getName(),
+                dto.getEmail(),
+                dto.getPassword(),
+                AuthProvider.LOCAL_PASSWORD,
+                dto.getProfileType(),
+                dto.getPlayer()
+        );
+    }
+
+    @Transactional
+    public User register(
+            VerifiedIdentity identity,
+            ProfileType profileType,
+            PlayerRegistrationDTO player) {
         return createUser(
                 resolveName(identity),
                 identity.email(),
                 UUID.randomUUID().toString(),
-                AuthProvider.fromFirebaseProvider(identity.provider())
+                AuthProvider.fromFirebaseProvider(identity.provider()),
+                profileType,
+                player
         );
     }
 
@@ -57,7 +81,15 @@ public class RegistrationService {
             String name,
             String email,
             String rawPassword,
-            AuthProvider authProvider) {
+            AuthProvider authProvider,
+            ProfileType profileType,
+            PlayerRegistrationDTO player) {
+        boolean requiresProfile = authProvider != AuthProvider.LOCAL_PASSWORD
+                || profileType != null || player != null;
+        if (requiresProfile) {
+            BusinessProfileService.validateSelection(profileType, player);
+        }
+
         if (userRepository.existsByEmail(email)) {
             throw new ApplicationException(
                     ErrorCase.ALREADY_EXISTS,
@@ -88,6 +120,16 @@ public class RegistrationService {
         userRole.setUser(savedUser);
         userRole.setRole(consultantRole);
         userRoleRepository.save(userRole);
+
+        if (profileType != null) {
+            businessProfileService.createProfile(
+                    savedUser.getId(),
+                    name,
+                    email,
+                    profileType,
+                    player
+            );
+        }
 
         return savedUser;
     }

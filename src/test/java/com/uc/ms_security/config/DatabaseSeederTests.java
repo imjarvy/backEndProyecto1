@@ -509,7 +509,7 @@ class DatabaseSeederTests {
         verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/positions/latest", "GET", "SpatialPosition"
         );
-        verify(rolePermissionRepository, times(122))
+        verify(rolePermissionRepository, times(124))
                 .existsByRoleIdAndPermissionId(1L, 1L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(1L, 99L);

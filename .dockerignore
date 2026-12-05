@@ -1,0 +1,13 @@
+.git
+.github
+.idea
+.vscode
+target
+uploads
+CONTEXTO DOCKER
+guias
+.env
+.env.*
+firebase-credentials.json
+*.log
+*.md
