@@ -1,5 +1,6 @@
 HELP.md
 guia_session_jwt_cookies.md
+/guia_token_compartido_negocio.md
 target/
 uploads/
 .mvn/wrapper/maven-wrapper.jar

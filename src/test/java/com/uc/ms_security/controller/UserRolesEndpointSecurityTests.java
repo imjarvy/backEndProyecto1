@@ -18,6 +18,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
@@ -77,7 +78,7 @@ class UserRolesEndpointSecurityTests {
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         "{\"roles\":[\"CONSULTOR\"]}",
-                        true
+                        JsonCompareMode.STRICT
                 ));
 
         verify(userService).findRoleNamesByUserId(17L);
@@ -96,7 +97,7 @@ class UserRolesEndpointSecurityTests {
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         "{\"roles\":[\"ADMIN\"]}",
-                        true
+                        JsonCompareMode.STRICT
                 ));
 
         verify(userService).findRoleNamesByUserId(42L);
@@ -114,7 +115,7 @@ class UserRolesEndpointSecurityTests {
         mockMvc.perform(get("/api/users/me/roles")
                         .cookie(new Cookie("AUTH_TOKEN", "no-roles-token")))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"roles\":[]}", true));
+                .andExpect(content().json("{\"roles\":[]}", JsonCompareMode.STRICT));
 
         verify(userService).findRoleNamesByUserId(56L);
         verifyNoInteractions(permissionService);
@@ -137,7 +138,7 @@ class UserRolesEndpointSecurityTests {
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         "{\"roles\":[\"CONSULTOR\"]}",
-                        true
+                        JsonCompareMode.STRICT
                 ));
 
         verify(userService).findRoleNamesByUserId(17L);
