@@ -32,6 +32,13 @@ public class DatabaseSeeder {
             new PermissionSeed("PATCH", "/api/fans/me", "Fan"),
     };
 
+    private static final PermissionSeed[] FAN_PERMISSIONS = {
+            new PermissionSeed("POST", "/api/fans/me", "Fan"),
+            new PermissionSeed("GET", "/api/fans/me/bets", "Bet"),
+            new PermissionSeed("GET", "/api/matches", "Match"),
+            new PermissionSeed("GET", "/api/matches/{id}", "Match"),
+    };
+
     private static final PermissionSeed[] ADMIN_PERMISSIONS = {
             new PermissionSeed("GET", "/api/users", "User"),
             new PermissionSeed("POST", "/api/users", "User"),
@@ -217,6 +224,44 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/api/localities/{id}", "Locality"),
             new PermissionSeed("PATCH", "/api/localities/{id}", "Locality"),
             new PermissionSeed("DELETE", "/api/localities/{id}", "Locality"),
+            new PermissionSeed("POST", "/api/payment-methods", "PaymentMethod"),
+            new PermissionSeed("GET", "/api/payment-methods", "PaymentMethod"),
+            new PermissionSeed("GET", "/api/payment-methods/{id}", "PaymentMethod"),
+            new PermissionSeed("PATCH", "/api/payment-methods/{id}", "PaymentMethod"),
+            new PermissionSeed("DELETE", "/api/payment-methods/{id}", "PaymentMethod"),
+            new PermissionSeed(
+                    "POST",
+                    "/api/fans/me/payment-methods",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed(
+                    "GET",
+                    "/api/fans/me/payment-methods",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed(
+                    "GET",
+                    "/api/fans/me/payment-methods/{id}",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed(
+                    "PATCH",
+                    "/api/fans/me/payment-methods/{id}",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed(
+                    "DELETE",
+                    "/api/fans/me/payment-methods/{id}",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed("POST", "/api/bets", "Bet"),
+            new PermissionSeed("GET", "/api/fans/me/bets", "Bet"),
+            new PermissionSeed("GET", "/api/matches/{id}/bets", "Bet"),
+            new PermissionSeed("PATCH", "/api/matches/{id}/bets/settle", "Bet"),
+            new PermissionSeed("GET", "/api/bets", "Bet"),
+            new PermissionSeed("GET", "/api/bets/{id}", "Bet"),
+            new PermissionSeed("PATCH", "/api/bets/{id}/settle", "Bet"),
+            new PermissionSeed("PATCH", "/api/bets/{id}/cancel", "Bet"),
             new PermissionSeed("DELETE", "/api/matches/{id}", "Match"),
             new PermissionSeed("POST", "/api/players", "Player"),
             new PermissionSeed("GET", "/api/players", "Player"),
@@ -309,6 +354,7 @@ public class DatabaseSeeder {
                     "CONSULTOR",
                     "Consulta de usuarios"
             );
+            Role fanRole = findOrCreateRole("FAN", "Aficionado");
 
             User adminUser = findOrCreateAdminUser();
             if (adminUser != null) {
@@ -323,6 +369,10 @@ public class DatabaseSeeder {
                 Permission permission = findOrCreatePermission(seed);
                 assignPermission(adminRole, permission);
                 assignPermission(consultantRole, permission);
+            }
+
+            for (PermissionSeed seed : FAN_PERMISSIONS) {
+                assignPermission(fanRole, findOrCreatePermission(seed));
             }
 
             assignPermission(

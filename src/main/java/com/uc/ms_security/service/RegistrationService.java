@@ -39,7 +39,8 @@ public class RegistrationService {
                 dto.getName(),
                 dto.getEmail(),
                 dto.getPassword(),
-                AuthProvider.LOCAL_PASSWORD
+                AuthProvider.LOCAL_PASSWORD,
+                dto.getAccountType().name()
         );
     }
 
@@ -49,7 +50,8 @@ public class RegistrationService {
                 resolveName(identity),
                 identity.email(),
                 UUID.randomUUID().toString(),
-                AuthProvider.fromFirebaseProvider(identity.provider())
+                AuthProvider.fromFirebaseProvider(identity.provider()),
+                CONSULTANT_ROLE
         );
     }
 
@@ -57,7 +59,8 @@ public class RegistrationService {
             String name,
             String email,
             String rawPassword,
-            AuthProvider authProvider) {
+            AuthProvider authProvider,
+            String roleName) {
         if (userRepository.existsByEmail(email)) {
             throw new ApplicationException(
                     ErrorCase.ALREADY_EXISTS,
@@ -65,11 +68,11 @@ public class RegistrationService {
             );
         }
 
-        Role consultantRole = roleRepository
-                .findByNameIgnoreCase(CONSULTANT_ROLE)
+        Role assignedRole = roleRepository
+                .findByNameIgnoreCase(roleName)
                 .orElseThrow(() -> new ApplicationException(
                         ErrorCase.INVALID_OPERATION,
-                        "El rol CONSULTOR no está configurado"
+                        "El rol " + roleName + " no está configurado"
                 ));
 
         CreateUserDTO dto = new CreateUserDTO();
@@ -86,7 +89,7 @@ public class RegistrationService {
 
         UserRole userRole = new UserRole();
         userRole.setUser(savedUser);
-        userRole.setRole(consultantRole);
+        userRole.setRole(assignedRole);
         userRoleRepository.save(userRole);
 
         return savedUser;
