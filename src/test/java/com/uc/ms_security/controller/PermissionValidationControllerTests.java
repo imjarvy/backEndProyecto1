@@ -15,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -76,7 +77,7 @@ class PermissionValidationControllerTests {
                                 {"url":"/cinema/movies","method":"post"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"allowed\":true,\"userId\":17}", true));
+                .andExpect(content().json("{\"allowed\":true,\"userId\":17}", JsonCompareMode.STRICT));
 
         verify(permissionService).hasPermission(
                 17L,
@@ -99,7 +100,7 @@ class PermissionValidationControllerTests {
                                 {"url":"/restricted","method":"get"}
                                 """))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"allowed\":false}", true));
+                .andExpect(content().json("{\"allowed\":false}", JsonCompareMode.STRICT));
     }
 
     @Test

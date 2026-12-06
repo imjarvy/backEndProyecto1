@@ -40,7 +40,12 @@ public class DatabaseSeeder {
     private static final PermissionSeed[] FAN_PERMISSIONS = {
             new PermissionSeed("GET", "/api/fans/me/bets", "Bet"),
             new PermissionSeed("GET", "/api/matches", "Match"),
-            new PermissionSeed("GET", "/api/matches/{id}", "Match"),
+    };
+
+    private static final PermissionSeed[] PURCHASE_PERMISSIONS = {
+            new PermissionSeed("POST", "/api/purchases/reservations", "Purchase"),
+            new PermissionSeed("GET", "/api/purchases/{id}", "Purchase"),
+            new PermissionSeed("POST", "/api/purchases/{id}/checkout", "Purchase"),
     };
 
     private static final PermissionSeed[] ADMIN_PERMISSIONS = {
@@ -381,6 +386,160 @@ public class DatabaseSeeder {
             for (PermissionSeed seed : FAN_PERMISSIONS) {
                 assignPermission(fanRole, findOrCreatePermission(seed));
             }
+
+            for (PermissionSeed seed : PURCHASE_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(adminRole, permission);
+                assignPermission(fanRole, permission);
+            }
+
+            assignPermission(fanRole,
+                    findOrCreatePermission(new PermissionSeed("GET", "/api/localities/scenario/{id}", "Locality")));
+
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/users", "User")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/users/{id}", "User")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "GET",
+                                    "/api/users/{id}/profile",
+                                    "Profile"
+                            )
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "POST",
+                                    "/api/users/{id}/profile",
+                                    "Profile"
+                            )
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "GET",
+                                    "/api/profile-images/{id}",
+                                    "ProfileImage"
+                            )
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/players", "Player")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/players/{id}", "Player")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "GET",
+                                    "/api/players/{id}/profile",
+                                    "Player"
+                            )
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/skills", "Skill")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/skills/{id}", "Skill")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "GET",
+                                    "/api/players/{id}/skills",
+                                    "PlayerSkill"
+                            )
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "GET",
+                                    "/api/skills/{id}/players",
+                                    "PlayerSkill"
+                            )
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "GET",
+                                    "/api/teams/{id}/players",
+                                    "TeamPlayer"
+                            )
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "GET",
+                                    "/api/players/{id}/teams",
+                                    "TeamPlayer"
+                            )
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/matches/{id}/ball", "Ball")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/matches/{id}/positions", "SpatialPosition")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/matches/{id}/positions/latest", "SpatialPosition")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed(
+                                    "GET",
+                                    "/api/matches/{id}/annotations",
+                                    "Annotation"
+                            )
+                    )
+            );
         };
     }
 
