@@ -5,9 +5,9 @@ import com.uc.ms_security.dto.auth.CsrfTokenResponseDTO;
 import com.uc.ms_security.dto.auth.CurrentUserResponseDTO;
 import com.uc.ms_security.dto.auth.LoginRequestDTO;
 import com.uc.ms_security.dto.auth.OAuthLoginRequestDTO;
+import com.uc.ms_security.dto.auth.RegisterRequestDTO;
 import com.uc.ms_security.dto.auth.TwoFactorChallengeResponse;
 import com.uc.ms_security.dto.auth.TwoFactorVerificationDTO;
-import com.uc.ms_security.dto.user.CreateUserDTO;
 import com.uc.ms_security.service.AuthService;
 import com.uc.ms_security.service.SessionService;
 import com.uc.ms_security.service.OAuthService;
@@ -53,7 +53,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<TwoFactorChallengeResponse> register(
-            @Valid @RequestBody CreateUserDTO dto) {
+            @Valid @RequestBody RegisterRequestDTO dto) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(authService.register(dto));
     }

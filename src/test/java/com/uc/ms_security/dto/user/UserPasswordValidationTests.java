@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,12 +31,21 @@ class UserPasswordValidationTests {
     void createAcceptsStrongPassword() {
         CreateUserDTO dto = createUser("ClaveSegura123!");
 
+        assertEquals(ProfileType.FAN, dto.getProfileType());
         assertTrue(validator.validate(dto).isEmpty());
     }
 
     @Test
     void createRejectsPasswordWithoutRequiredCharacters() {
         CreateUserDTO dto = createUser("clavesegura123!");
+
+        assertFalse(validator.validate(dto).isEmpty());
+    }
+
+    @Test
+    void createRejectsMissingProfileType() {
+        CreateUserDTO dto = createUser("ClaveSegura123!");
+        dto.setProfileType(null);
 
         assertFalse(validator.validate(dto).isEmpty());
     }
@@ -63,6 +73,7 @@ class UserPasswordValidationTests {
         CreateUserDTO dto = new CreateUserDTO();
         dto.setName("Ana");
         dto.setEmail("ana@example.com");
+        dto.setProfileType(ProfileType.FAN);
         dto.setPassword(password);
         return dto;
     }

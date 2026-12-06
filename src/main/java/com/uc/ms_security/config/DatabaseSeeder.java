@@ -32,8 +32,12 @@ public class DatabaseSeeder {
             new PermissionSeed("PATCH", "/api/fans/me", "Fan"),
     };
 
+    private static final PermissionSeed[] OWN_PLAYER_PERMISSIONS = {
+            new PermissionSeed("POST", "/api/players/me", "Player"),
+            new PermissionSeed("GET", "/api/players/me", "Player"),
+    };
+
     private static final PermissionSeed[] FAN_PERMISSIONS = {
-            new PermissionSeed("POST", "/api/fans/me", "Fan"),
             new PermissionSeed("GET", "/api/fans/me/bets", "Bet"),
             new PermissionSeed("GET", "/api/matches", "Match"),
             new PermissionSeed("GET", "/api/matches/{id}", "Match"),
@@ -350,11 +354,8 @@ public class DatabaseSeeder {
     CommandLineRunner seedDatabase() {
         return arguments -> {
             Role adminRole = findOrCreateRole("ADMIN", "Administrador");
-            Role consultantRole = findOrCreateRole(
-                    "CONSULTOR",
-                    "Consulta de usuarios"
-            );
             Role fanRole = findOrCreateRole("FAN", "Aficionado");
+            Role playerRole = findOrCreateRole("PLAYER", "Jugador");
 
             User adminUser = findOrCreateAdminUser();
             if (adminUser != null) {
@@ -368,157 +369,18 @@ public class DatabaseSeeder {
             for (PermissionSeed seed : OWN_FAN_PERMISSIONS) {
                 Permission permission = findOrCreatePermission(seed);
                 assignPermission(adminRole, permission);
-                assignPermission(consultantRole, permission);
+                assignPermission(fanRole, permission);
+            }
+
+            for (PermissionSeed seed : OWN_PLAYER_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(adminRole, permission);
+                assignPermission(playerRole, permission);
             }
 
             for (PermissionSeed seed : FAN_PERMISSIONS) {
                 assignPermission(fanRole, findOrCreatePermission(seed));
             }
-
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/users", "User")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/users/{id}", "User")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "GET",
-                                    "/api/users/{id}/profile",
-                                    "Profile"
-                            )
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "POST",
-                                    "/api/users/{id}/profile",
-                                    "Profile"
-                            )
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "GET",
-                                    "/api/profile-images/{id}",
-                                    "ProfileImage"
-                            )
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/players", "Player")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/players/{id}", "Player")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "GET",
-                                    "/api/players/{id}/profile",
-                                    "Player"
-                            )
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/skills", "Skill")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/skills/{id}", "Skill")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "GET",
-                                    "/api/players/{id}/skills",
-                                    "PlayerSkill"
-                            )
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "GET",
-                                    "/api/skills/{id}/players",
-                                    "PlayerSkill"
-                            )
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "GET",
-                                    "/api/teams/{id}/players",
-                                    "TeamPlayer"
-                            )
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "GET",
-                                    "/api/players/{id}/teams",
-                                    "TeamPlayer"
-                            )
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/matches/{id}/ball", "Ball")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/matches/{id}/positions", "SpatialPosition")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed("GET", "/api/matches/{id}/positions/latest", "SpatialPosition")
-                    )
-            );
-            assignPermission(
-                    consultantRole,
-                    findOrCreatePermission(
-                            new PermissionSeed(
-                                    "GET",
-                                    "/api/matches/{id}/annotations",
-                                    "Annotation"
-                            )
-                    )
-            );
         };
     }
 

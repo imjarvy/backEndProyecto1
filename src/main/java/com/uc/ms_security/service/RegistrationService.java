@@ -1,7 +1,10 @@
 package com.uc.ms_security.service;
 
+import com.uc.ms_security.dto.auth.RegisterRequestDTO;
 import com.uc.ms_security.dto.auth.VerifiedIdentity;
 import com.uc.ms_security.dto.user.CreateUserDTO;
+import com.uc.ms_security.dto.user.PlayerRegistrationDTO;
+import com.uc.ms_security.dto.user.ProfileType;
 import com.uc.ms_security.entity.AuthProvider;
 import com.uc.ms_security.entity.Role;
 import com.uc.ms_security.entity.User;
@@ -24,7 +27,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RegistrationService {
 
-    private static final String CONSULTANT_ROLE = "CONSULTOR";
     private static final int MAX_NAME_LENGTH = 100;
 
     private final UserRepository userRepository;
@@ -32,7 +34,9 @@ public class RegistrationService {
     private final UserRoleRepository userRoleRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final BusinessProfileService businessProfileService;
 
+    /** Alta administrativa: crea la cuenta sin perfil de negocio. */
     @Transactional
     public User register(CreateUserDTO dto) {
         return createUser(
@@ -40,18 +44,38 @@ public class RegistrationService {
                 dto.getEmail(),
                 dto.getPassword(),
                 AuthProvider.LOCAL_PASSWORD,
-                dto.getAccountType().name()
+                dto.getProfileType(),
+                null,
+                false
         );
     }
 
     @Transactional
-    public User register(VerifiedIdentity identity) {
+    public User register(RegisterRequestDTO dto) {
+        return createUser(
+                dto.getName(),
+                dto.getEmail(),
+                dto.getPassword(),
+                AuthProvider.LOCAL_PASSWORD,
+                dto.getProfileType(),
+                dto.getPlayer(),
+                true
+        );
+    }
+
+    @Transactional
+    public User register(
+            VerifiedIdentity identity,
+            ProfileType profileType,
+            PlayerRegistrationDTO player) {
         return createUser(
                 resolveName(identity),
                 identity.email(),
                 UUID.randomUUID().toString(),
                 AuthProvider.fromFirebaseProvider(identity.provider()),
-                CONSULTANT_ROLE
+                profileType,
+                player,
+                true
         );
     }
 
@@ -60,7 +84,19 @@ public class RegistrationService {
             String email,
             String rawPassword,
             AuthProvider authProvider,
-            String roleName) {
+            ProfileType profileType,
+            PlayerRegistrationDTO player,
+            boolean createBusinessProfile) {
+        if (profileType == null) {
+            throw new ApplicationException(
+                    ErrorCase.INVALID_OPERATION,
+                    "Debe elegir si se registra como FAN o PLAYER"
+            );
+        }
+        if (createBusinessProfile) {
+            BusinessProfileService.validateSelection(profileType, player);
+        }
+
         if (userRepository.existsByEmail(email)) {
             throw new ApplicationException(
                     ErrorCase.ALREADY_EXISTS,
@@ -69,10 +105,10 @@ public class RegistrationService {
         }
 
         Role assignedRole = roleRepository
-                .findByNameIgnoreCase(roleName)
+                .findByNameIgnoreCase(profileType.name())
                 .orElseThrow(() -> new ApplicationException(
                         ErrorCase.INVALID_OPERATION,
-                        "El rol " + roleName + " no está configurado"
+                        "El rol " + profileType.name() + " no está configurado"
                 ));
 
         CreateUserDTO dto = new CreateUserDTO();
@@ -91,6 +127,16 @@ public class RegistrationService {
         userRole.setUser(savedUser);
         userRole.setRole(assignedRole);
         userRoleRepository.save(userRole);
+
+        if (createBusinessProfile) {
+            businessProfileService.createProfile(
+                    savedUser.getId(),
+                    name,
+                    email,
+                    profileType,
+                    player
+            );
+        }
 
         return savedUser;
     }

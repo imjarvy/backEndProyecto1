@@ -31,14 +31,14 @@ class UserServiceRoleNamesTests {
 
     @Test
     void returnsOnlyPersistedRoleNamesForRequestedAuthenticatedUser() {
-        User user = userWithRoles("CONSULTOR");
+        User user = userWithRoles("PLAYER");
         when(userRepository.findWithRolesById(17L))
                 .thenReturn(Optional.of(user));
 
         UserRoleNamesResponseDTO response =
                 userService.findRoleNamesByUserId(17L);
 
-        assertEquals(List.of("CONSULTOR"), response.roles());
+        assertEquals(List.of("PLAYER"), response.roles());
         verify(userRepository).findWithRolesById(17L);
     }
 

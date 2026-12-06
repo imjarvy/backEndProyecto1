@@ -65,18 +65,18 @@ class UserRolesEndpointSecurityTests {
     @Test
     void authenticatedRegularUserReceivesOnlyTheirRoleNames()
             throws Exception {
-        when(jwtDecoder.decode("consultant-token"))
-                .thenReturn(jwt("consultant-token", "17"));
+        when(jwtDecoder.decode("player-token"))
+                .thenReturn(jwt("player-token", "17"));
         when(userService.findRoleNamesByUserId(17L))
                 .thenReturn(new UserRoleNamesResponseDTO(
-                        List.of("CONSULTOR")
+                        List.of("PLAYER")
                 ));
 
         mockMvc.perform(get("/api/users/me/roles")
-                        .cookie(new Cookie("AUTH_TOKEN", "consultant-token")))
+                        .cookie(new Cookie("AUTH_TOKEN", "player-token")))
                 .andExpect(status().isOk())
                 .andExpect(content().json(
-                        "{\"roles\":[\"CONSULTOR\"]}",
+                        "{\"roles\":[\"PLAYER\"]}",
                         true
                 ));
 
@@ -123,20 +123,20 @@ class UserRolesEndpointSecurityTests {
     @Test
     void clientSuppliedIdsCannotChangeWhichUsersRolesAreReturned()
             throws Exception {
-        when(jwtDecoder.decode("consultant-token"))
-                .thenReturn(jwt("consultant-token", "17"));
+        when(jwtDecoder.decode("player-token"))
+                .thenReturn(jwt("player-token", "17"));
         when(userService.findRoleNamesByUserId(17L))
                 .thenReturn(new UserRoleNamesResponseDTO(
-                        List.of("CONSULTOR")
+                        List.of("PLAYER")
                 ));
 
         mockMvc.perform(get("/api/users/me/roles")
                         .param("userId", "42")
                         .param("id", "42")
-                        .cookie(new Cookie("AUTH_TOKEN", "consultant-token")))
+                        .cookie(new Cookie("AUTH_TOKEN", "player-token")))
                 .andExpect(status().isOk())
                 .andExpect(content().json(
-                        "{\"roles\":[\"CONSULTOR\"]}",
+                        "{\"roles\":[\"PLAYER\"]}",
                         true
                 ));
 
@@ -147,11 +147,11 @@ class UserRolesEndpointSecurityTests {
     @Test
     void userIdPathDoesNotAllowBypassingDynamicPermissions()
             throws Exception {
-        when(jwtDecoder.decode("consultant-token"))
-                .thenReturn(jwt("consultant-token", "17"));
+        when(jwtDecoder.decode("player-token"))
+                .thenReturn(jwt("player-token", "17"));
 
         mockMvc.perform(get("/api/users/42/roles")
-                        .cookie(new Cookie("AUTH_TOKEN", "consultant-token")))
+                        .cookie(new Cookie("AUTH_TOKEN", "player-token")))
                 .andExpect(status().isForbidden());
 
         verifyNoInteractions(userService);

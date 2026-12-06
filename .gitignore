@@ -43,3 +43,6 @@ build/
 
 /uploads
 /test
+
+*.md
+!/README.md

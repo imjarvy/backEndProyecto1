@@ -16,6 +16,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -41,7 +42,6 @@ class DatabaseSeederTests {
         admin.setEmail("admin@uc.edu.co");
         admin.setPassword("invalid-stored-password");
         Role adminRole = role(1L);
-        Role consultantRole = role(2L);
         Permission permission = new Permission();
         permission.setId(1L);
 
@@ -49,8 +49,6 @@ class DatabaseSeederTests {
                 .thenReturn(Optional.of(admin));
         when(roleRepository.findByNameIgnoreCase("ADMIN"))
                 .thenReturn(Optional.of(adminRole));
-        when(roleRepository.findByNameIgnoreCase("CONSULTOR"))
-                .thenReturn(Optional.of(consultantRole));
         when(permissionRepository.findByUrlAndMethodAndEntity(any(), any(), any()))
                 .thenReturn(Optional.of(permission));
         when(userRoleRepository.existsByUserIdAndRoleId(1L, 1L))
@@ -79,9 +77,6 @@ class DatabaseSeederTests {
                 .thenReturn(Optional.of(admin));
         when(roleRepository.findByNameIgnoreCase("ADMIN"))
                 .thenReturn(Optional.of(role(1L)));
-        when(roleRepository.findByNameIgnoreCase("CONSULTOR"))
-                .thenReturn(Optional.of(role(2L)));
-
         DatabaseSeeder seeder = createSeeder("", true);
 
         assertThrows(
@@ -97,7 +92,6 @@ class DatabaseSeederTests {
         User admin = new User();
         admin.setId(1L);
         Role adminRole = role(1L);
-        Role consultantRole = role(2L);
         Permission permission = new Permission();
         permission.setId(1L);
 
@@ -105,17 +99,25 @@ class DatabaseSeederTests {
                 .thenReturn(Optional.of(admin));
         when(roleRepository.findByNameIgnoreCase("ADMIN"))
                 .thenReturn(Optional.of(adminRole));
-        when(roleRepository.findByNameIgnoreCase("CONSULTOR"))
-                .thenReturn(Optional.of(consultantRole));
         when(permissionRepository.findByUrlAndMethodAndEntity(any(), any(), any()))
                 .thenReturn(Optional.of(permission));
         Permission fanPermission = new Permission();
         fanPermission.setId(99L);
+        Permission playerCreatePermission = new Permission();
+        playerCreatePermission.setId(100L);
+        Permission playerReadPermission = new Permission();
+        playerReadPermission.setId(101L);
         for (String method : new String[]{"POST", "GET", "PATCH"}) {
             when(permissionRepository.findByUrlAndMethodAndEntity(
                     "/api/fans/me", method, "Fan"
             )).thenReturn(Optional.of(fanPermission));
         }
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/players/me", "POST", "Player"
+        )).thenReturn(Optional.of(playerCreatePermission));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/players/me", "GET", "Player"
+        )).thenReturn(Optional.of(playerReadPermission));
         when(userRoleRepository.existsByUserIdAndRoleId(1L, 1L))
                 .thenReturn(true);
         when(rolePermissionRepository.existsByRoleIdAndPermissionId(any(), any()))
@@ -249,12 +251,12 @@ class DatabaseSeederTests {
                 "DELETE",
                 "CompetitionGroup"
         );
-        verify(permissionRepository).findByUrlAndMethodAndEntity(
+        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/matches",
                 "GET",
                 "Match"
         );
-        verify(permissionRepository).findByUrlAndMethodAndEntity(
+        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}",
                 "GET",
                 "Match"
@@ -489,35 +491,59 @@ class DatabaseSeederTests {
                 "DELETE",
                 "Locality"
         );
-        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/profile-images/{id}",
                 "GET",
                 "ProfileImage"
         );
         verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/players/me", "POST", "Player"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/players/me", "GET", "Player"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/ball", "POST", "Ball"
         );
-        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/ball", "GET", "Ball"
         );
         verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/spatial-positions", "POST", "SpatialPosition"
         );
-        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/positions", "GET", "SpatialPosition"
         );
-        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/positions/latest", "GET", "SpatialPosition"
         );
-        verify(rolePermissionRepository, times(122))
+        verify(rolePermissionRepository, times(140))
                 .existsByRoleIdAndPermissionId(1L, 1L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(1L, 99L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(2L, 99L);
+        verify(rolePermissionRepository, times(3))
+                .existsByRoleIdAndPermissionId(2L, 1L);
+        verify(rolePermissionRepository)
+                .existsByRoleIdAndPermissionId(1L, 100L);
+        verify(rolePermissionRepository)
+                .existsByRoleIdAndPermissionId(3L, 100L);
+        verify(rolePermissionRepository)
+                .existsByRoleIdAndPermissionId(1L, 101L);
+        verify(rolePermissionRepository)
+                .existsByRoleIdAndPermissionId(3L, 101L);
+        verify(rolePermissionRepository, times(2))
+                .existsByRoleIdAndPermissionId(eq(3L), any());
+        verify(roleRepository, never()).findByNameIgnoreCase("CONSULTOR");
+        verify(roleRepository).findByNameIgnoreCase("PLAYER");
     }
 
     private DatabaseSeeder createSeeder(String adminPassword, boolean reset) {
+        when(roleRepository.findByNameIgnoreCase("FAN"))
+                .thenReturn(Optional.of(role(2L)));
+        when(roleRepository.findByNameIgnoreCase("PLAYER"))
+                .thenReturn(Optional.of(role(3L)));
         return new DatabaseSeeder(
                 userRepository,
                 roleRepository,

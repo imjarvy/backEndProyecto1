@@ -13,8 +13,8 @@ import lombok.Setter;
 public class CreateUserDTO
         extends BaseUserDTO {
 
-    @NotNull(message = "El tipo de cuenta es obligatorio")
-        private AccountType accountType = AccountType.CONSULTOR;
+    @NotNull(message = "Debe elegir si se registra como FAN o PLAYER")
+    private ProfileType profileType;
 
     @NotBlank(
             message = "La contraseña es obligatoria"
@@ -31,9 +31,4 @@ public class CreateUserDTO
                     + "sin espacios"
     )
     private String password;
-
-    public enum AccountType {
-        FAN,
-        CONSULTOR
-    }
 }

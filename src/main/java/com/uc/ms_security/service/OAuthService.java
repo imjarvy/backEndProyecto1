@@ -21,7 +21,11 @@ public class OAuthService {
         VerifiedIdentity identity = tokenVerifier.verify(dto.getIdToken());
 
         User user = userRepository.findByEmail(identity.email())
-                .orElseGet(() -> registrationService.register(identity));
+                .orElseGet(() -> registrationService.register(
+                        identity,
+                        dto.getProfileType(),
+                        dto.getPlayer()
+                ));
 
         AuthResponseDTO token = jwtService.generateToken(user);
         sessionService.registerAuthenticationSession(
