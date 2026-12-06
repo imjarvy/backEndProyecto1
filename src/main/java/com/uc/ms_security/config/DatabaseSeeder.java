@@ -37,6 +37,12 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/api/players/me", "Player"),
     };
 
+    private static final PermissionSeed[] PURCHASE_PERMISSIONS = {
+            new PermissionSeed("POST", "/api/purchases/reservations", "Purchase"),
+            new PermissionSeed("GET", "/api/purchases/{id}", "Purchase"),
+            new PermissionSeed("POST", "/api/purchases/{id}/checkout", "Purchase"),
+    };
+
     private static final PermissionSeed[] ADMIN_PERMISSIONS = {
             new PermissionSeed("GET", "/api/users", "User"),
             new PermissionSeed("POST", "/api/users", "User"),
@@ -335,6 +341,17 @@ public class DatabaseSeeder {
                 assignPermission(adminRole, permission);
                 assignPermission(consultantRole, permission);
             }
+
+            for (PermissionSeed seed : PURCHASE_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(adminRole, permission);
+                assignPermission(consultantRole, permission);
+            }
+
+            assignPermission(consultantRole,
+                    findOrCreatePermission(new PermissionSeed("GET", "/api/matches", "Match")));
+            assignPermission(consultantRole,
+                    findOrCreatePermission(new PermissionSeed("GET", "/api/localities/scenario/{id}", "Locality")));
 
             assignPermission(
                     consultantRole,

@@ -93,6 +93,35 @@ class DatabaseSeederTests {
     }
 
     @Test
+    void grantsConsultantTheMatchAndLocalityReadsNeededForCheckout() throws Exception {
+        User admin = new User();
+        admin.setId(1L);
+        Permission defaultPermission = new Permission();
+        defaultPermission.setId(1L);
+        Permission matches = new Permission();
+        matches.setId(101L);
+        Permission localities = new Permission();
+        localities.setId(102L);
+        when(userRepository.findByEmail("admin@uc.edu.co")).thenReturn(Optional.of(admin));
+        when(roleRepository.findByNameIgnoreCase("ADMIN")).thenReturn(Optional.of(role(1L)));
+        when(roleRepository.findByNameIgnoreCase("CONSULTOR")).thenReturn(Optional.of(role(2L)));
+        when(permissionRepository.findByUrlAndMethodAndEntity(any(), any(), any()))
+                .thenReturn(Optional.of(defaultPermission));
+        when(permissionRepository.findByUrlAndMethodAndEntity("/api/matches", "GET", "Match"))
+                .thenReturn(Optional.of(matches));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/localities/scenario/{id}", "GET", "Locality"))
+                .thenReturn(Optional.of(localities));
+        when(userRoleRepository.existsByUserIdAndRoleId(1L, 1L)).thenReturn(true);
+        when(rolePermissionRepository.existsByRoleIdAndPermissionId(any(), any())).thenReturn(true);
+
+        createSeeder("", false).seedDatabase().run();
+
+        verify(rolePermissionRepository).existsByRoleIdAndPermissionId(2L, 101L);
+        verify(rolePermissionRepository).existsByRoleIdAndPermissionId(2L, 102L);
+    }
+
+    @Test
     void seedsUserRoleAndRolePermissionEndpointsForAdmin() throws Exception {
         User admin = new User();
         admin.setId(1L);
@@ -249,7 +278,7 @@ class DatabaseSeederTests {
                 "DELETE",
                 "CompetitionGroup"
         );
-        verify(permissionRepository).findByUrlAndMethodAndEntity(
+        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/matches",
                 "GET",
                 "Match"
@@ -469,7 +498,7 @@ class DatabaseSeederTests {
                 "GET",
                 "Locality"
         );
-        verify(permissionRepository).findByUrlAndMethodAndEntity(
+        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/localities/scenario/{id}",
                 "GET",
                 "Locality"
@@ -509,7 +538,16 @@ class DatabaseSeederTests {
         verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/positions/latest", "GET", "SpatialPosition"
         );
-        verify(rolePermissionRepository, times(124))
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/purchases/reservations", "POST", "Purchase"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/purchases/{id}", "GET", "Purchase"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/purchases/{id}/checkout", "POST", "Purchase"
+        );
+        verify(rolePermissionRepository, times(127))
                 .existsByRoleIdAndPermissionId(1L, 1L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(1L, 99L);
