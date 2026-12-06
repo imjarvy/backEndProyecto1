@@ -30,6 +30,34 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/api/fans/me", "Fan"),
             new PermissionSeed("GET", "/api/fans/me", "Fan"),
             new PermissionSeed("PATCH", "/api/fans/me", "Fan"),
+            new PermissionSeed("GET", "/api/fans/me/teams", "FanTeam"),
+            new PermissionSeed("POST", "/api/fans/me/teams", "FanTeam"),
+            new PermissionSeed("DELETE", "/api/fans/me/teams/{id}", "FanTeam"),
+            new PermissionSeed(
+                    "POST",
+                    "/api/fans/me/payment-methods",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed(
+                    "GET",
+                    "/api/fans/me/payment-methods",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed(
+                    "GET",
+                    "/api/fans/me/payment-methods/{id}",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed(
+                    "PATCH",
+                    "/api/fans/me/payment-methods/{id}",
+                    "FanPaymentMethod"
+            ),
+            new PermissionSeed(
+                    "DELETE",
+                    "/api/fans/me/payment-methods/{id}",
+                    "FanPaymentMethod"
+            ),
     };
 
     private static final PermissionSeed[] OWN_PLAYER_PERMISSIONS = {
@@ -238,31 +266,6 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/api/payment-methods/{id}", "PaymentMethod"),
             new PermissionSeed("PATCH", "/api/payment-methods/{id}", "PaymentMethod"),
             new PermissionSeed("DELETE", "/api/payment-methods/{id}", "PaymentMethod"),
-            new PermissionSeed(
-                    "POST",
-                    "/api/fans/me/payment-methods",
-                    "FanPaymentMethod"
-            ),
-            new PermissionSeed(
-                    "GET",
-                    "/api/fans/me/payment-methods",
-                    "FanPaymentMethod"
-            ),
-            new PermissionSeed(
-                    "GET",
-                    "/api/fans/me/payment-methods/{id}",
-                    "FanPaymentMethod"
-            ),
-            new PermissionSeed(
-                    "PATCH",
-                    "/api/fans/me/payment-methods/{id}",
-                    "FanPaymentMethod"
-            ),
-            new PermissionSeed(
-                    "DELETE",
-                    "/api/fans/me/payment-methods/{id}",
-                    "FanPaymentMethod"
-            ),
             new PermissionSeed("POST", "/api/bets", "Bet"),
             new PermissionSeed("GET", "/api/fans/me/bets", "Bet"),
             new PermissionSeed("GET", "/api/matches/{id}/bets", "Bet"),

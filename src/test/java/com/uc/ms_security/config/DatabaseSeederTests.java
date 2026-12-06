@@ -532,6 +532,30 @@ class DatabaseSeederTests {
                 "/api/players/me", "GET", "Player"
         );
         verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/fans/me/teams", "GET", "FanTeam"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/fans/me/teams", "POST", "FanTeam"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/fans/me/teams/{id}", "DELETE", "FanTeam"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/fans/me/payment-methods", "POST", "FanPaymentMethod"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/fans/me/payment-methods", "GET", "FanPaymentMethod"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/fans/me/payment-methods/{id}", "GET", "FanPaymentMethod"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/fans/me/payment-methods/{id}", "PATCH", "FanPaymentMethod"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/fans/me/payment-methods/{id}", "DELETE", "FanPaymentMethod"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/ball", "POST", "Ball"
         );
         verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
@@ -555,13 +579,13 @@ class DatabaseSeederTests {
         verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/purchases/{id}/checkout", "POST", "Purchase"
         );
-        verify(rolePermissionRepository, times(143))
+        verify(rolePermissionRepository, times(146))
                 .existsByRoleIdAndPermissionId(1L, 1L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(1L, 99L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(2L, 99L);
-        verify(rolePermissionRepository, times(24))
+        verify(rolePermissionRepository, times(32))
                 .existsByRoleIdAndPermissionId(2L, 1L);
         verify(rolePermissionRepository)
                 .existsByRoleIdAndPermissionId(1L, 100L);
