@@ -2,6 +2,7 @@ package com.uc.ms_security.controller;
 
 import com.uc.ms_security.authorization.CookieBearerTokenResolver;
 import com.uc.ms_security.authorization.DynamicAuthorizationManager;
+import com.uc.ms_security.authorization.BusinessServiceTokenAuthorizationManager;
 import com.uc.ms_security.config.SecurityConfig;
 import com.uc.ms_security.service.PermissionService;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({
         SecurityConfig.class,
         DynamicAuthorizationManager.class,
-        CookieBearerTokenResolver.class
+        CookieBearerTokenResolver.class,
+        BusinessServiceTokenAuthorizationManager.class
 })
 @ImportAutoConfiguration({
         SecurityAutoConfiguration.class,

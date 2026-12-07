@@ -70,6 +70,16 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/api/matches", "Match"),
     };
 
+    private static final PermissionSeed[] CHAT_PERMISSIONS = {
+            new PermissionSeed("POST", "/api/chats", "Chat"),
+            new PermissionSeed("GET", "/api/chats", "Chat"),
+            new PermissionSeed("GET", "/api/chats/{id}/messages", "Chat"),
+    };
+
+    private static final PermissionSeed[] TEAM_READ_PERMISSIONS = {
+            new PermissionSeed("GET", "/api/teams", "Team"),
+    };
+
     private static final PermissionSeed[] PURCHASE_PERMISSIONS = {
             new PermissionSeed("POST", "/api/purchases/reservations", "Purchase"),
             new PermissionSeed("GET", "/api/purchases/{id}", "Purchase"),
@@ -184,7 +194,6 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/api/matches/{id}/positions", "SpatialPosition"),
             new PermissionSeed("GET", "/api/matches/{id}/positions/latest", "SpatialPosition"),
             new PermissionSeed("POST", "/api/teams", "Team"),
-            new PermissionSeed("GET", "/api/teams", "Team"),
             new PermissionSeed("GET", "/api/teams/{id}", "Team"),
             new PermissionSeed("PATCH", "/api/teams/{id}", "Team"),
             new PermissionSeed("DELETE", "/api/teams/{id}", "Team"),
@@ -388,6 +397,19 @@ public class DatabaseSeeder {
 
             for (PermissionSeed seed : FAN_PERMISSIONS) {
                 assignPermission(fanRole, findOrCreatePermission(seed));
+            }
+
+            for (PermissionSeed seed : CHAT_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(fanRole, permission);
+                assignPermission(playerRole, permission);
+            }
+
+            for (PermissionSeed seed : TEAM_READ_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(adminRole, permission);
+                assignPermission(fanRole, permission);
+                assignPermission(playerRole, permission);
             }
 
             for (PermissionSeed seed : PURCHASE_PERMISSIONS) {

@@ -117,6 +117,113 @@ class DatabaseSeederTests {
     }
 
     @Test
+    void grantsFanTeamRoutesToFanAndAdminButNotPlayer() throws Exception {
+        when(userRepository.findByEmail("admin@uc.edu.co"))
+                .thenReturn(Optional.empty());
+        when(roleRepository.findByNameIgnoreCase("ADMIN"))
+                .thenReturn(Optional.of(role(1L)));
+        when(permissionRepository.findByUrlAndMethodAndEntity(any(), any(), any()))
+                .thenReturn(Optional.of(permission(1L)));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/fans/me/teams", "GET", "FanTeam"
+        )).thenReturn(Optional.of(permission(201L)));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/fans/me/teams", "POST", "FanTeam"
+        )).thenReturn(Optional.of(permission(202L)));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/fans/me/teams/{id}", "DELETE", "FanTeam"
+        )).thenReturn(Optional.of(permission(203L)));
+        when(rolePermissionRepository.existsByRoleIdAndPermissionId(any(), any()))
+                .thenReturn(true);
+
+        createSeeder("", false).seedDatabase().run();
+
+        for (Long permissionId : new Long[]{201L, 202L, 203L}) {
+            verify(rolePermissionRepository)
+                    .existsByRoleIdAndPermissionId(1L, permissionId);
+            verify(rolePermissionRepository)
+                    .existsByRoleIdAndPermissionId(2L, permissionId);
+            verify(rolePermissionRepository, never())
+                    .existsByRoleIdAndPermissionId(3L, permissionId);
+        }
+    }
+
+    @Test
+    void grantsTeamListReadPermissionToAdminFanAndPlayer() throws Exception {
+        when(userRepository.findByEmail("admin@uc.edu.co"))
+                .thenReturn(Optional.empty());
+        when(roleRepository.findByNameIgnoreCase("ADMIN"))
+                .thenReturn(Optional.of(role(1L)));
+        when(permissionRepository.findByUrlAndMethodAndEntity(any(), any(), any()))
+                .thenReturn(Optional.of(permission(1L)));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/teams", "GET", "Team"
+        )).thenReturn(Optional.of(permission(204L)));
+        when(rolePermissionRepository.existsByRoleIdAndPermissionId(any(), any()))
+                .thenReturn(true);
+
+        createSeeder("", false).seedDatabase().run();
+
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/teams", "GET", "Team"
+        );
+        verify(rolePermissionRepository)
+                .existsByRoleIdAndPermissionId(1L, 204L);
+        verify(rolePermissionRepository)
+                .existsByRoleIdAndPermissionId(2L, 204L);
+        verify(rolePermissionRepository)
+                .existsByRoleIdAndPermissionId(3L, 204L);
+    }
+
+    @Test
+    void grantsChatEndpointsToFanAndPlayer() throws Exception {
+        Permission defaultPermission = permission(1L);
+        when(userRepository.findByEmail("admin@uc.edu.co"))
+                .thenReturn(Optional.empty());
+        when(roleRepository.findByNameIgnoreCase("ADMIN"))
+                .thenReturn(Optional.of(role(1L)));
+        when(permissionRepository.findByUrlAndMethodAndEntity(any(), any(), any()))
+                .thenReturn(Optional.of(defaultPermission));
+
+        Permission createChat = permission(101L);
+        Permission listChats = permission(102L);
+        Permission listMessages = permission(103L);
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/chats", "POST", "Chat"
+        )).thenReturn(Optional.of(createChat));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/chats", "GET", "Chat"
+        )).thenReturn(Optional.of(listChats));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/chats/{id}/messages", "GET", "Chat"
+        )).thenReturn(Optional.of(listMessages));
+        when(rolePermissionRepository.existsByRoleIdAndPermissionId(any(), any()))
+                .thenReturn(true);
+
+        createSeeder("", false).seedDatabase().run();
+
+        for (String method : new String[]{"POST", "GET"}) {
+            verify(permissionRepository).findByUrlAndMethodAndEntity(
+                    "/api/chats",
+                    method,
+                    "Chat"
+            );
+        }
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/chats/{id}/messages",
+                "GET",
+                "Chat"
+        );
+
+        for (Long permissionId : new Long[]{101L, 102L, 103L}) {
+            verify(rolePermissionRepository)
+                    .existsByRoleIdAndPermissionId(2L, permissionId);
+            verify(rolePermissionRepository)
+                    .existsByRoleIdAndPermissionId(3L, permissionId);
+        }
+    }
+
+    @Test
     void seedsUserRoleAndRolePermissionEndpointsForAdmin() throws Exception {
         User admin = new User();
         admin.setId(1L);
@@ -585,7 +692,7 @@ class DatabaseSeederTests {
                 .existsByRoleIdAndPermissionId(1L, 99L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(2L, 99L);
-        verify(rolePermissionRepository, times(32))
+        verify(rolePermissionRepository, times(36))
                 .existsByRoleIdAndPermissionId(2L, 1L);
         verify(rolePermissionRepository)
                 .existsByRoleIdAndPermissionId(1L, 100L);
@@ -595,7 +702,7 @@ class DatabaseSeederTests {
                 .existsByRoleIdAndPermissionId(1L, 101L);
         verify(rolePermissionRepository)
                 .existsByRoleIdAndPermissionId(3L, 101L);
-        verify(rolePermissionRepository, times(2))
+        verify(rolePermissionRepository, times(6))
                 .existsByRoleIdAndPermissionId(eq(3L), any());
         verify(roleRepository, never()).findByNameIgnoreCase("CONSULTOR");
         verify(roleRepository).findByNameIgnoreCase("PLAYER");
@@ -622,5 +729,11 @@ class DatabaseSeederTests {
         Role role = new Role();
         role.setId(id);
         return role;
+    }
+
+    private static Permission permission(Long id) {
+        Permission permission = new Permission();
+        permission.setId(id);
+        return permission;
     }
 }

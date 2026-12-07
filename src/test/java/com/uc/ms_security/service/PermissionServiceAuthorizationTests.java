@@ -69,6 +69,26 @@ class PermissionServiceAuthorizationTests {
     }
 
     @Test
+    void hasPermissionNormalizesChatConversationId() {
+        when(permissionRepository.findByUserIdAndMethodAndUrl(
+                15L,
+                "GET",
+                "/api/chats/{id}/messages"
+        )).thenReturn(List.of(new Permission()));
+
+        assertTrue(permissionService.hasPermission(
+                15L,
+                "GET",
+                "/api/chats/550e8400-e29b-41d4-a716-446655440000/messages"
+        ));
+        verify(permissionRepository).findByUserIdAndMethodAndUrl(
+                15L,
+                "GET",
+                "/api/chats/{id}/messages"
+        );
+    }
+
+    @Test
     void hasPermissionNormalizesIdsForUserRoleAndRolePermissionEndpoints() {
         when(permissionRepository.findByUserIdAndMethodAndUrl(
                 15L,

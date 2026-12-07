@@ -141,6 +141,73 @@ requiere que el rol `CONSULTOR` exista, condición garantizada por el seeder de
 la aplicación. Los endpoints administrativos bajo `/api/users` continúan
 protegidos.
 
+## Resolución interna de destinatarios de chat
+
+El microservicio de negocio puede resolver usuarios elegibles para chat mediante
+`POST /api/internal/users/lookup-by-email`. Este endpoint es exclusivamente
+servicio a servicio y requiere el encabezado `X-Service-Token`. Configure una
+credencial dedicada en ms_security mediante la variable de entorno
+`SECURITY_INTERNAL_BUSINESS_SERVICE_TOKEN` y la misma credencial en el gestor de
+secretos de ms_negocio. No reutilice `BUSINESS_SERVICE_TOKEN`, que autentica las
+llamadas salientes de ms_security hacia ms_negocio. Si la credencial entrante no
+está configurada, el endpoint deniega el acceso.
+
+### Configuración local del token
+
+Spring resuelve la propiedad `security.internal.business-service-token` desde la
+variable de entorno `SECURITY_INTERNAL_BUSINESS_SERVICE_TOKEN`; no es necesario
+añadir esta propiedad a `application.properties`. Spring Boot y Maven no cargan
+automáticamente un archivo `.env`.
+
+- **VS Code o terminal de Windows:** agrega `SECURITY_INTERNAL_BUSINESS_SERVICE_TOKEN`
+  a las variables de entorno de tu cuenta de Windows. Cierra y vuelve a abrir
+  VS Code o la terminal y luego inicia ms_security con la configuración de Java
+  existente o con `.\mvnw.cmd spring-boot:run`. No escribas el secreto en
+  `launch.json`.
+- **Docker:** inyecta la variable al crear el contenedor desde el gestor de
+  secretos o con `--env-file` apuntando a un archivo protegido fuera del
+  repositorio. Al cambiarla, recrea el contenedor para que reciba el valor
+  actualizado. No la pongas en `Dockerfile`, argumentos de build ni en un
+  archivo del repositorio. El Dockerfile actual también requiere el
+  `application.properties` local ignorado por Git para las opciones de base de
+  datos y JWT; ese archivo es independiente de este token.
+
+Para reiniciar en desarrollo, detén ms_security y vuelve a iniciarlo después de
+configurar la variable. El endpoint rechaza la petición si la variable o el
+encabezado falta, o si el token no coincide; un JWT normal de usuario tampoco
+autoriza esta ruta. El autorizador no registra el token. Puedes comprobar los
+casos de credencial ausente e inválida con:
+
+```powershell
+.\mvnw.cmd "-Dtest=InternalUserControllerTests" test
+```
+
+Ejemplo sin credenciales reales:
+
+```http
+POST /api/internal/users/lookup-by-email
+Content-Type: application/json
+X-Service-Token: <credencial-configurada-en-el-secreto-del-servicio>
+
+{"email":"persona@example.com"}
+```
+
+Respuesta para un FAN elegible:
+
+```json
+{"userId":123,"profileType":"FAN"}
+```
+
+`userId` es el identificador `Long` del usuario. `profileType` se determina a
+partir del rol asignado (`FAN` o `PLAYER`); las cuentas sin uno de esos roles no
+son elegibles y reciben `404`, igual que un correo inexistente. Una cuenta con
+ambos roles también se considera ambigua y no elegible. Los correos se recortan
+y se pasan a `UserRepository.findByEmail`; se conserva la capitalización porque
+los flujos existentes no convierten los correos a minúsculas. Un correo vacío o
+inválido produce `400`. El modelo de `User` no define un estado de cuenta
+activa, por lo que la respuesta no incluye `isActive`. El endpoint no registra
+el correo ni devuelve otros datos del usuario.
+
 ## Segundo factor de autenticación
 
 El login básico y el registro básico requieren un código de seis dígitos. El

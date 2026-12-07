@@ -2,6 +2,7 @@ package com.uc.ms_security.config;
 
 import com.uc.ms_security.authorization.CookieBearerTokenResolver;
 import com.uc.ms_security.authorization.DynamicAuthorizationManager;
+import com.uc.ms_security.authorization.BusinessServiceTokenAuthorizationManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -18,7 +19,8 @@ class SecurityConfigCorsTests {
     void allowsLocalAngularOriginsAndCsrfPreflightHeaders() {
         SecurityConfig securityConfig = new SecurityConfig(
                 mock(DynamicAuthorizationManager.class),
-                mock(CookieBearerTokenResolver.class)
+                mock(CookieBearerTokenResolver.class),
+                mock(BusinessServiceTokenAuthorizationManager.class)
         );
         ReflectionTestUtils.setField(
                 securityConfig,
@@ -52,7 +54,8 @@ class SecurityConfigCorsTests {
     void doesNotAllowUnconfiguredFrontendOrigins() {
         SecurityConfig securityConfig = new SecurityConfig(
                 mock(DynamicAuthorizationManager.class),
-                mock(CookieBearerTokenResolver.class)
+                mock(CookieBearerTokenResolver.class),
+                mock(BusinessServiceTokenAuthorizationManager.class)
         );
         ReflectionTestUtils.setField(
                 securityConfig,
