@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -37,7 +38,9 @@ public class InternalMatchNotificationService {
         }
 
         List<User> users = userRepository.findAllById(recipientIds);
-        Map<String, Object> context = request.getContext();
+        Map<String, Object> context = request.getContext() == null
+                ? Map.of()
+                : new LinkedHashMap<>(request.getContext());
 
         Set<String> seenEmails = new LinkedHashSet<>();
         List<NotificationService.MatchEventRecipient> recipients = new ArrayList<>();
