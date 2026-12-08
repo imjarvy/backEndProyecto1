@@ -3,6 +3,7 @@ package com.uc.ms_security.controller;
 import com.uc.ms_security.authorization.CookieBearerTokenResolver;
 import com.uc.ms_security.authorization.DynamicAuthorizationManager;
 import com.uc.ms_security.authorization.BusinessServiceTokenAuthorizationManager;
+import com.uc.ms_security.authorization.BusinessApiServiceTokenAuthorizationManager;
 import com.uc.ms_security.config.SecurityConfig;
 import com.uc.ms_security.dto.user.UserRoleNamesResponseDTO;
 import com.uc.ms_security.service.PermissionService;
@@ -36,7 +37,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         SecurityConfig.class,
         DynamicAuthorizationManager.class,
         CookieBearerTokenResolver.class,
-        BusinessServiceTokenAuthorizationManager.class
+        BusinessServiceTokenAuthorizationManager.class,
+        BusinessApiServiceTokenAuthorizationManager.class
 })
 @ImportAutoConfiguration({
         SecurityAutoConfiguration.class,
@@ -80,7 +82,7 @@ class UserRolesEndpointSecurityTests {
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         "{\"roles\":[\"PLAYER\"]}",
-                        true
+                        JsonCompareMode.STRICT
                 ));
 
         verify(userService).findRoleNamesByUserId(17L);
@@ -140,7 +142,7 @@ class UserRolesEndpointSecurityTests {
                 .andExpect(status().isOk())
                 .andExpect(content().json(
                         "{\"roles\":[\"PLAYER\"]}",
-                        true
+                        JsonCompareMode.STRICT
                 ));
 
         verify(userService).findRoleNamesByUserId(17L);

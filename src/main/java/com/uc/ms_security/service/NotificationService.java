@@ -21,6 +21,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -177,8 +179,78 @@ public class NotificationService {
             String code) {
     }
 
+    public void sendMatchEvent(
+            String eventType,
+            Long matchId,
+            List<MatchEventRecipient> recipients,
+            Map<String, Object> context) {
+        String configuredToken = resolveServiceToken();
+        if (!StringUtils.hasText(configuredToken)) {
+            logger.error(
+                    "Match event notification was not sent: "
+                            + "shared service credential is unavailable"
+            );
+            throw notificationUnavailable();
+        }
+
+        try {
+            logger.info(
+                    "Calling notification service for match event "
+                            + "eventType={} matchId={} recipients={}",
+                    eventType,
+                    matchId,
+                    recipients.size()
+            );
+            HttpStatusCode responseStatus = client()
+                    .post()
+                    .uri("/internal/email/match-event")
+                    .header("X-Service-Token", configuredToken)
+                    .body(new MatchEventRequest(
+                            eventType,
+                            matchId,
+                            recipients,
+                            context
+                    ))
+                    .retrieve()
+                    .toBodilessEntity()
+                    .getStatusCode();
+            logger.info(
+                    "Notification service responded to match event request "
+                            + "with HTTP {} matchId={}",
+                    responseStatus.value(),
+                    matchId
+            );
+        } catch (RestClientResponseException exception) {
+            logger.error(
+                    "Notification service rejected/failed match event request "
+                            + "with HTTP {} matchId={}",
+                    exception.getStatusCode().value(),
+                    matchId
+            );
+            throw notificationUnavailable(exception);
+        } catch (RestClientException exception) {
+            logger.error(
+                    "Notification service transport failed for match event "
+                            + "request matchId={} ({})",
+                    matchId,
+                    exception.getClass().getSimpleName()
+            );
+            throw notificationUnavailable(exception);
+        }
+    }
+
     private record PasswordRecoveryEmailRequest(
             String to,
             String recoveryUrl) {
+    }
+
+    private record MatchEventRequest(
+            String eventType,
+            Long matchId,
+            List<MatchEventRecipient> recipients,
+            Map<String, Object> context) {
+    }
+
+    public record MatchEventRecipient(Long userId, String email) {
     }
 }
