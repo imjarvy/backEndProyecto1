@@ -417,8 +417,11 @@ public class DatabaseSeeder {
 
             for (PermissionSeed seed : CHAT_PERMISSIONS) {
                 Permission permission = findOrCreatePermission(seed);
+                assignPermission(adminRole, permission);
                 assignPermission(fanRole, permission);
                 assignPermission(playerRole, permission);
+                roleRepository.findByNameIgnoreCase("CONSULTOR")
+                        .ifPresent(legacyRole -> assignPermission(legacyRole, permission));
             }
 
             for (PermissionSeed seed : TEAM_READ_PERMISSIONS) {
