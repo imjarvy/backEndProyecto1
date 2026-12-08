@@ -88,6 +88,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers(
                                 "/api/internal/security/permissions-validation",
                                 "/api/internal/users/lookup-by-email",
+                                "/api/internal/users/lookup-by-ids",
                                 "/api/internal/notifications/match-event"
                         )
                         .csrfTokenRepository(csrfTokenRepository())
@@ -121,6 +122,10 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/internal/users/lookup-by-email"
+                        ).access(businessServiceTokenAuthorizationManager)
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/internal/users/lookup-by-ids"
                         ).access(businessServiceTokenAuthorizationManager)
                         .requestMatchers(
                                 HttpMethod.POST,

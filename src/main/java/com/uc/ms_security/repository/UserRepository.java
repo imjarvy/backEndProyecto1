@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
@@ -34,4 +36,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     //Esto es un Join
     @EntityGraph(attributePaths = {"userRoles", "userRoles.role"})
     Optional<User> findWithRolesById(Long id);
+
+    @EntityGraph(attributePaths = {"userRoles", "userRoles.role"})
+    List<User> findWithRolesByIdIn(Collection<Long> ids);
 }

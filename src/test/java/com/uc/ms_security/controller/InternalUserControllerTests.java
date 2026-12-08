@@ -5,6 +5,7 @@ import com.uc.ms_security.authorization.CookieBearerTokenResolver;
 import com.uc.ms_security.authorization.DynamicAuthorizationManager;
 import com.uc.ms_security.config.SecurityConfig;
 import com.uc.ms_security.dto.user.InternalUserLookupResponseDTO;
+import com.uc.ms_security.dto.user.InternalChatUserResponseDTO;
 import com.uc.ms_security.dto.user.ProfileType;
 import com.uc.ms_security.exception.ApplicationException;
 import com.uc.ms_security.exception.ErrorCase;
@@ -69,7 +70,8 @@ class InternalUserControllerTests {
         when(internalUserLookupService.lookupByEmail("PERSON@EXAMPLE.COM"))
                 .thenReturn(new InternalUserLookupResponseDTO(
                         123L,
-                        ProfileType.FAN
+                        ProfileType.FAN,
+                        "Person"
                 ));
 
         mockMvc.perform(post(ENDPOINT)
@@ -80,12 +82,45 @@ class InternalUserControllerTests {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(content().json(
-                        "{\"userId\":123,\"profileType\":\"FAN\"}",
+                        "{\"userId\":123,\"profileType\":\"FAN\",\"name\":\"Person\"}",
                         JsonCompareMode.STRICT
                 ));
 
         verify(internalUserLookupService)
                 .lookupByEmail("PERSON@EXAMPLE.COM");
+    }
+
+    @Test
+    void validServiceTokenReturnsNamesOnlyForChatUsers() throws Exception {
+        when(internalUserLookupService.lookupChatUsersByIds(
+                java.util.List.of(123L, 456L)
+        )).thenReturn(java.util.List.of(
+                new InternalChatUserResponseDTO(123L, "Person")
+        ));
+
+        mockMvc.perform(post("/api/internal/users/lookup-by-ids")
+                        .header("X-Service-Token", SERVICE_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"userIds":[123,456]}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(content().json(
+                        "[{\"userId\":123,\"name\":\"Person\"}]",
+                        JsonCompareMode.STRICT
+                ));
+    }
+
+    @Test
+    void lookupByIdsRequiresServiceToken() throws Exception {
+        mockMvc.perform(post("/api/internal/users/lookup-by-ids")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"userIds":[123]}
+                                """))
+                .andExpect(status().isUnauthorized());
+
+        verifyNoInteractions(internalUserLookupService, permissionService);
     }
 
     @Test
