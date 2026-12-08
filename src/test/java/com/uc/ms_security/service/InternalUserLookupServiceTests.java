@@ -1,6 +1,7 @@
 package com.uc.ms_security.service;
 
 import com.uc.ms_security.dto.user.InternalUserLookupResponseDTO;
+import com.uc.ms_security.dto.user.InternalChatUserResponseDTO;
 import com.uc.ms_security.dto.user.ProfileType;
 import com.uc.ms_security.entity.Role;
 import com.uc.ms_security.entity.User;
@@ -43,7 +44,24 @@ class InternalUserLookupServiceTests {
 
         assertEquals(userId, result.userId());
         assertEquals(ProfileType.FAN, result.profileType());
+        assertEquals("Test User", result.name());
         verify(userRepository).findByEmail("FAN@EXAMPLE.COM");
+    }
+
+    @Test
+    void lookupNamesReturnsOnlyUsersWithChatRoles() {
+        User fan = userWithRoles(41L, "FAN", "ADMIN");
+        fan.setName("Fan Name");
+        User administrator = userWithRoles(42L, "ADMIN");
+        administrator.setName("Administrator");
+        when(userRepository.findWithRolesByIdIn(List.of(41L, 42L)))
+                .thenReturn(List.of(fan, administrator));
+
+        assertEquals(
+                List.of(new InternalChatUserResponseDTO(41L, "Fan Name")),
+                service.lookupChatUsersByIds(List.of(41L, 42L, 41L))
+        );
+        verify(userRepository).findWithRolesByIdIn(List.of(41L, 42L));
     }
 
     @Test
@@ -102,6 +120,7 @@ class InternalUserLookupServiceTests {
     private static User userWithRoles(Long id, String... roleNames) {
         User user = new User();
         user.setId(id);
+        user.setName("Test User");
         user.setEmail("unused@example.com");
 
         List<UserRole> userRoles = new ArrayList<>();

@@ -84,7 +84,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers(
                                 "/api/internal/security/permissions-validation",
-                                "/api/internal/users/lookup-by-email"
+                                "/api/internal/users/lookup-by-email",
+                                "/api/internal/users/lookup-by-ids"
                         )
                         .csrfTokenRepository(csrfTokenRepository())
                         .csrfTokenRequestHandler(
@@ -117,6 +118,10 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/internal/users/lookup-by-email"
+                        ).access(businessServiceTokenAuthorizationManager)
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/internal/users/lookup-by-ids"
                         ).access(businessServiceTokenAuthorizationManager)
                         .anyRequest().access(dynamicAuthorizationManager)
                 )
