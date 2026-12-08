@@ -97,6 +97,8 @@ class DatabaseSeederTests {
         matches.setId(101L);
         Permission localities = new Permission();
         localities.setId(102L);
+        Permission annotations = new Permission();
+        annotations.setId(103L);
         when(userRepository.findByEmail("admin@uc.edu.co")).thenReturn(Optional.of(admin));
         when(roleRepository.findByNameIgnoreCase("ADMIN")).thenReturn(Optional.of(role(1L)));
         when(roleRepository.findByNameIgnoreCase("FAN")).thenReturn(Optional.of(role(2L)));
@@ -107,6 +109,9 @@ class DatabaseSeederTests {
         when(permissionRepository.findByUrlAndMethodAndEntity(
                 "/api/localities/scenario/{id}", "GET", "Locality"))
                 .thenReturn(Optional.of(localities));
+        when(permissionRepository.findByUrlAndMethodAndEntity(
+                "/api/matches/{id}/annotations", "GET", "Annotation"))
+                .thenReturn(Optional.of(annotations));
         when(userRoleRepository.existsByUserIdAndRoleId(1L, 1L)).thenReturn(true);
         when(rolePermissionRepository.existsByRoleIdAndPermissionId(any(), any())).thenReturn(true);
 
@@ -114,6 +119,7 @@ class DatabaseSeederTests {
 
         verify(rolePermissionRepository).existsByRoleIdAndPermissionId(2L, 101L);
         verify(rolePermissionRepository).existsByRoleIdAndPermissionId(2L, 102L);
+        verify(rolePermissionRepository).existsByRoleIdAndPermissionId(2L, 103L);
     }
 
     @Test
@@ -671,11 +677,20 @@ class DatabaseSeederTests {
         verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/spatial-positions", "POST", "SpatialPosition"
         );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/spatial-positions/batch", "POST", "SpatialPosition"
+        );
         verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/positions", "GET", "SpatialPosition"
         );
         verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
                 "/api/matches/{id}/positions/latest", "GET", "SpatialPosition"
+        );
+        verify(permissionRepository, times(2)).findByUrlAndMethodAndEntity(
+                "/api/matches/{id}/tracking", "GET", "SpatialPosition"
+        );
+        verify(permissionRepository).findByUrlAndMethodAndEntity(
+                "/api/purchases", "GET", "Purchase"
         );
         verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/purchases/reservations", "POST", "Purchase"
@@ -686,13 +701,13 @@ class DatabaseSeederTests {
         verify(permissionRepository).findByUrlAndMethodAndEntity(
                 "/api/purchases/{id}/checkout", "POST", "Purchase"
         );
-        verify(rolePermissionRepository, times(146))
+        verify(rolePermissionRepository, times(149))
                 .existsByRoleIdAndPermissionId(1L, 1L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(1L, 99L);
         verify(rolePermissionRepository, times(3))
                 .existsByRoleIdAndPermissionId(2L, 99L);
-        verify(rolePermissionRepository, times(36))
+        verify(rolePermissionRepository, times(38))
                 .existsByRoleIdAndPermissionId(2L, 1L);
         verify(rolePermissionRepository)
                 .existsByRoleIdAndPermissionId(1L, 100L);

@@ -81,6 +81,7 @@ public class DatabaseSeeder {
     };
 
     private static final PermissionSeed[] PURCHASE_PERMISSIONS = {
+            new PermissionSeed("GET", "/api/purchases", "Purchase"),
             new PermissionSeed("POST", "/api/purchases/reservations", "Purchase"),
             new PermissionSeed("GET", "/api/purchases/{id}", "Purchase"),
             new PermissionSeed("POST", "/api/purchases/{id}/checkout", "Purchase"),
@@ -191,8 +192,10 @@ public class DatabaseSeeder {
             new PermissionSeed("POST", "/api/matches/{id}/ball", "Ball"),
             new PermissionSeed("GET", "/api/matches/{id}/ball", "Ball"),
             new PermissionSeed("POST", "/api/spatial-positions", "SpatialPosition"),
+            new PermissionSeed("POST", "/api/spatial-positions/batch", "SpatialPosition"),
             new PermissionSeed("GET", "/api/matches/{id}/positions", "SpatialPosition"),
             new PermissionSeed("GET", "/api/matches/{id}/positions/latest", "SpatialPosition"),
+            new PermissionSeed("GET", "/api/matches/{id}/tracking", "SpatialPosition"),
             new PermissionSeed("POST", "/api/teams", "Team"),
             new PermissionSeed("GET", "/api/teams/{id}", "Team"),
             new PermissionSeed("PATCH", "/api/teams/{id}", "Team"),
@@ -553,6 +556,12 @@ public class DatabaseSeeder {
                     fanRole,
                     findOrCreatePermission(
                             new PermissionSeed("GET", "/api/matches/{id}/positions/latest", "SpatialPosition")
+                    )
+            );
+            assignPermission(
+                    fanRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/matches/{id}/tracking", "SpatialPosition")
                     )
             );
             assignPermission(
