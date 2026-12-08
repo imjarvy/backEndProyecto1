@@ -65,6 +65,19 @@ public class DatabaseSeeder {
             new PermissionSeed("GET", "/api/players/me", "Player"),
     };
 
+    private static final PermissionSeed[] PLAYER_PROFILE_PERMISSIONS = {
+            new PermissionSeed("GET", "/api/users/{id}", "User"),
+            new PermissionSeed("GET", "/api/users/{id}/profile", "Profile"),
+            new PermissionSeed("POST", "/api/users/{id}/profile", "Profile"),
+            new PermissionSeed("GET", "/api/profile-images/{id}", "ProfileImage"),
+            new PermissionSeed("GET", "/api/matches", "Match"),
+            new PermissionSeed("GET", "/api/matches/{id}/ball", "Ball"),
+            new PermissionSeed("GET", "/api/matches/{id}/positions", "SpatialPosition"),
+            new PermissionSeed("GET", "/api/matches/{id}/positions/latest", "SpatialPosition"),
+            new PermissionSeed("GET", "/api/matches/{id}/tracking", "SpatialPosition"),
+            new PermissionSeed("GET", "/api/matches/{id}/annotations", "Annotation"),
+    };
+
     private static final PermissionSeed[] FAN_PERMISSIONS = {
             new PermissionSeed("GET", "/api/fans/me/bets", "Bet"),
             new PermissionSeed("GET", "/api/matches", "Match"),
@@ -574,6 +587,10 @@ public class DatabaseSeeder {
                             )
                     )
             );
+
+            for (PermissionSeed seed : PLAYER_PROFILE_PERMISSIONS) {
+                assignPermission(playerRole, findOrCreatePermission(seed));
+            }
         };
     }
 
