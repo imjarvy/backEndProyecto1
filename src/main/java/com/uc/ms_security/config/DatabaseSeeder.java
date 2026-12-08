@@ -80,6 +80,7 @@ public class DatabaseSeeder {
 
     private static final PermissionSeed[] FAN_PERMISSIONS = {
             new PermissionSeed("GET", "/api/fans/me/bets", "Bet"),
+            new PermissionSeed("POST", "/api/bets", "Bet"),
             new PermissionSeed("GET", "/api/matches", "Match"),
     };
 
@@ -411,9 +412,40 @@ public class DatabaseSeeder {
                 assignPermission(playerRole, permission);
             }
 
-            for (PermissionSeed seed : FAN_PERMISSIONS) {
+            // Permite crear el segundo perfil (fan <-> jugador) desde /my-profile.
+            for (PermissionSeed seed : OWN_PLAYER_PERMISSIONS) {
                 assignPermission(fanRole, findOrCreatePermission(seed));
             }
+            for (PermissionSeed seed : OWN_FAN_PERMISSIONS) {
+                if ("/api/fans/me".equals(seed.url())
+                        && !"PATCH".equals(seed.method())) {
+                    assignPermission(playerRole, findOrCreatePermission(seed));
+                }
+            }
+
+            for (PermissionSeed seed : FAN_PERMISSIONS) {
+                Permission permission = findOrCreatePermission(seed);
+                assignPermission(fanRole, permission);
+                assignPermission(playerRole, permission);
+            }
+
+            // Un jugador también puede apostar: mismos permisos de apuesta,
+            // pagos y compras que el aficionado.
+            for (PermissionSeed seed : OWN_FAN_PERMISSIONS) {
+                if ("FanPaymentMethod".equals(seed.entity())) {
+                    assignPermission(playerRole, findOrCreatePermission(seed));
+                }
+            }
+            for (PermissionSeed seed : PURCHASE_PERMISSIONS) {
+                assignPermission(playerRole, findOrCreatePermission(seed));
+            }
+            // Equipos propios del jugador.
+            assignPermission(
+                    playerRole,
+                    findOrCreatePermission(
+                            new PermissionSeed("GET", "/api/players/{id}/teams", "TeamPlayer")
+                    )
+            );
 
             for (PermissionSeed seed : CHAT_PERMISSIONS) {
                 Permission permission = findOrCreatePermission(seed);

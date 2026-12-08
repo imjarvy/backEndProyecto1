@@ -1,6 +1,7 @@
 package com.uc.ms_security.controller;
 
 import com.uc.ms_security.dto.user.CreateUserDTO;
+import com.uc.ms_security.dto.user.ProfileType;
 import com.uc.ms_security.dto.user.UpdateUserDTO;
 import com.uc.ms_security.dto.user.UserDetailResponseDTO;
 import com.uc.ms_security.dto.user.UserResponseDTO;
@@ -41,6 +42,17 @@ public class UserController {
 
         return userService.findRoleNamesByUserId(
                 Long.valueOf(jwt.getSubject())
+        );
+    }
+
+    @PostMapping("/me/profile-roles/{profileType}")
+    public UserRoleNamesResponseDTO addProfileRole(
+            @PathVariable ProfileType profileType,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        return userService.addProfileRole(
+                Long.valueOf(jwt.getSubject()),
+                profileType
         );
     }
 

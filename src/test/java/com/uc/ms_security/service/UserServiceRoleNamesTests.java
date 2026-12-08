@@ -5,7 +5,9 @@ import com.uc.ms_security.entity.Role;
 import com.uc.ms_security.entity.User;
 import com.uc.ms_security.entity.UserRole;
 import com.uc.ms_security.mapper.UserMapper;
+import com.uc.ms_security.repository.RoleRepository;
 import com.uc.ms_security.repository.UserRepository;
+import com.uc.ms_security.repository.UserRoleRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.uc.ms_security.repository.PasswordRecoveryTokenRepository;
@@ -26,7 +28,9 @@ class UserServiceRoleNamesTests {
         mock(PasswordRecoveryTokenRepository.class),
         mock(UserMapper.class),
         mock(PasswordEncoder.class),
-        mock(RegistrationService.class)
+        mock(RegistrationService.class),
+        mock(RoleRepository.class),
+        mock(UserRoleRepository.class)
 );
 
     @Test
