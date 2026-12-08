@@ -117,6 +117,10 @@ public class SecurityConfig {
                         ).authenticated()
                         .requestMatchers(
                                 HttpMethod.POST,
+                                "/api/users/me/profile-roles/*"
+                        ).authenticated()
+                        .requestMatchers(
+                                HttpMethod.POST,
                                 "/api/internal/security/permissions-validation"
                         ).authenticated()
                         .requestMatchers(

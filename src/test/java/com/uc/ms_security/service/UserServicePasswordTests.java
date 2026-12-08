@@ -6,7 +6,9 @@ import com.uc.ms_security.dto.user.UserResponseDTO;
 import com.uc.ms_security.entity.User;
 import com.uc.ms_security.mapper.UserMapper;
 import com.uc.ms_security.repository.PasswordRecoveryTokenRepository;
+import com.uc.ms_security.repository.RoleRepository;
 import com.uc.ms_security.repository.UserRepository;
+import com.uc.ms_security.repository.UserRoleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -38,7 +40,9 @@ class UserServicePasswordTests {
                 mock(PasswordRecoveryTokenRepository.class),
                 userMapper,
                 passwordEncoder,
-                registrationService
+                registrationService,
+                mock(RoleRepository.class),
+                mock(UserRoleRepository.class)
         );
     }
 
