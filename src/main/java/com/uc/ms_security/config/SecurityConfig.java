@@ -3,6 +3,7 @@ package com.uc.ms_security.config;
 import com.uc.ms_security.authorization.DynamicAuthorizationManager;
 import com.uc.ms_security.authorization.CookieBearerTokenResolver;
 import com.uc.ms_security.authorization.BusinessServiceTokenAuthorizationManager;
+import com.uc.ms_security.authorization.BusinessApiServiceTokenAuthorizationManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -32,6 +33,8 @@ public class SecurityConfig {
     private final CookieBearerTokenResolver cookieBearerTokenResolver;
     private final BusinessServiceTokenAuthorizationManager
             businessServiceTokenAuthorizationManager;
+    private final BusinessApiServiceTokenAuthorizationManager
+            businessApiServiceTokenAuthorizationManager;
 
     @Value("${security.jwt.cookie-secure:false}")
     private boolean cookieSecure;
@@ -84,7 +87,8 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .ignoringRequestMatchers(
                                 "/api/internal/security/permissions-validation",
-                                "/api/internal/users/lookup-by-email"
+                                "/api/internal/users/lookup-by-email",
+                                "/api/internal/notifications/match-event"
                         )
                         .csrfTokenRepository(csrfTokenRepository())
                         .csrfTokenRequestHandler(
@@ -118,6 +122,10 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/internal/users/lookup-by-email"
                         ).access(businessServiceTokenAuthorizationManager)
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/internal/notifications/match-event"
+                        ).access(businessApiServiceTokenAuthorizationManager)
                         .anyRequest().access(dynamicAuthorizationManager)
                 )
                 .oauth2ResourceServer(resourceServer -> resourceServer
