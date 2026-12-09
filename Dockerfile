@@ -19,7 +19,8 @@ RUN --mount=type=bind,source=src,target=/source \
 FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
 
-RUN addgroup -S app && adduser -S -G app app \
+RUN apk add --no-cache wget \
+    && addgroup -S app && adduser -S -G app app \
     && mkdir -p /app/uploads/profile-images \
     && chown -R app:app /app/uploads
 COPY --from=build /app/target/ms_security-0.0.1-SNAPSHOT.jar /app/app.jar
